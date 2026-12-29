@@ -1,0 +1,271 @@
+openapi: 3.0.3
+info:
+  title: API de Gestión y Control de Farmacia (Especificación Prospectiva - Fase 2.0)
+  version: 2.0.0-draft
+  description: >
+    Contrato contractual proyectado para planificación y anexos académicos.
+    No representa código implementado, base de datos desplegada ni entorno productivo.
+servers:
+  - url: http://farmacia-lan.local/api/v2
+    description: Red LAN interna de farmacia de local único (sin sucursales)
+
+security:
+  - bearerAuth: []
+
+paths:
+  /inventario/fefo:
+    get:
+      summary: Consultar lotes ordenados por FEFO y alertas de stock/vencimiento
+      parameters:
+        - in: query
+          name: dias_vencimiento
+          schema:
+            type: integer
+            default: 30
+      responses:
+        '200':
+          description: Listado FEFO y alertas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LoteInventario'
+        '403':
+          description: Acceso denegado por política RBAC
+
+  /recetas/{id}/validar:
+    post:
+      summary: Registrar validación de receta previa a dispensación
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Receta validada
+        '409':
+          description: Estado incompatible con validación
+        '422':
+          description: Datos de receta incompletos
+
+  /ventas:
+    post:
+      summary: Registrar venta POS vinculada a caja activa y receta (si aplica)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VentaSolicitud'
+      responses:
+        '201':
+          description: Venta registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venta'
+        '403':
+          description: Rol sin permiso POS
+        '422':
+          description: Error de validación de lote o receta
+
+  /ventas/{id}/solicitar-anulacion:
+    post:
+      summary: Transicionar venta a estado PENDIENTE_APROBACION
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [motivo]
+              properties:
+                motivo:
+                  type: string
+                  maxLength: 300
+      responses:
+        '202':
+          description: Solicitud registrada en PENDIENTE_APROBACION
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnulacionAprobacion'
+        '409':
+          description: La venta ya posee una reversión en trámite o cerrada
+
+  /anulaciones/{id}/dictaminar:
+    post:
+      summary: Aprobar o rechazar una reversión (doble revisión)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision:
+                  type: string
+                  enum: [APROBADA, RECHAZADA]
+      responses:
+        '200':
+          description: Dictamen asentado y auditado
+        '403':
+          description: El actor no tiene rol aprobador o coincide con el solicitante
+
+  /cajas/{id}/arqueo:
+    post:
+      summary: Registrar cierre y conciliación independiente de caja
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CajaArqueoCierre'
+      responses:
+        '200':
+          description: Arqueo consolidado
+        '409':
+          description: Caja ya cerrada
+
+  /auditoria/bitacora:
+    get:
+      summary: Consultar eventos críticos inmutables (solo lectura)
+      responses:
+        '200':
+          description: Registro de auditoría
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BitacoraAuditoria'
+        '403':
+          description: Perfil sin privilegios de auditoría
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Rol:
+      type: object
+      properties:
+        id: { type: integer }
+        nombre: { type: string, maxLength: 50 }
+        descripcion: { type: string, maxLength: 200, nullable: true }
+
+    Usuario:
+      type: object
+      properties:
+        id: { type: integer }
+        rol_id: { type: integer }
+        nombre: { type: string, maxLength: 120 }
+        estado: { type: string, enum: [ACTIVO, INACTIVO] }
+
+    Producto:
+      type: object
+      properties:
+        id: { type: integer }
+        codigo: { type: string, maxLength: 40 }
+        nombre: { type: string, maxLength: 160 }
+        requiere_receta: { type: boolean }
+        stock_minimo: { type: integer }
+
+    LoteInventario:
+      type: object
+      properties:
+        id: { type: integer }
+        producto_id: { type: integer }
+        codigo_lote: { type: string, maxLength: 60 }
+        fecha_vencimiento: { type: string, format: date }
+        cantidad: { type: integer }
+
+    Receta:
+      type: object
+      properties:
+        id: { type: integer }
+        folio: { type: string, maxLength: 60 }
+        paciente_ref: { type: string, maxLength: 100, nullable: true }
+        validada_por: { type: integer, nullable: true }
+        estado: { type: string, maxLength: 30 }
+
+    CajaArqueoCierre:
+      type: object
+      required: [cierre, estado]
+      properties:
+        apertura: { type: number, format: double }
+        cierre: { type: number, format: double }
+        diferencia: { type: number, format: double }
+        estado: { type: string, maxLength: 30 }
+
+    VentaSolicitud:
+      type: object
+      required: [caja_id, items]
+      properties:
+        caja_id: { type: integer }
+        receta_id: { type: integer, nullable: true }
+        items:
+          type: array
+          items:
+            type: object
+            required: [lote_id, cantidad, precio_unitario]
+            properties:
+              lote_id: { type: integer }
+              cantidad: { type: integer }
+              precio_unitario: { type: number, format: double }
+
+    Venta:
+      type: object
+      properties:
+        id: { type: integer }
+        caja_id: { type: integer }
+        usuario_id: { type: integer }
+        receta_id: { type: integer, nullable: true }
+        estado: { type: string, maxLength: 30 }
+        total: { type: number, format: double }
+
+    AnulacionAprobacion:
+      type: object
+      properties:
+        id: { type: integer }
+        venta_id: { type: integer }
+        solicitado_por: { type: integer }
+        aprobador_id: { type: integer, nullable: true }
+        estado: { type: string, enum: [PENDIENTE_APROBACION, APROBADA, RECHAZADA] }
+        motivo: { type: string, maxLength: 300, nullable: true }
+
+    BitacoraAuditoria:
+      type: object
+      properties:
+        id: { type: integer }
+        entidad: { type: string, maxLength: 60 }
+        registro_id: { type: string, maxLength: 60 }
+        accion: { type: string, maxLength: 60 }
+        actor_id: { type: integer }
+        hash_o_sello: { type: string, maxLength: 128 }
+        fecha: { type: string, format: date-time }
