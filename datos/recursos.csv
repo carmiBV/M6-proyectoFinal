@@ -1,0 +1,3 @@
+﻿codigo,rol_proyecto,nombre_completo,tipo,capacidad_max,calendario,modulos_clave,horas_asignadas_plan,moneda
+R1,Responsable A,Barrientos Via Carminia Marcela,Trabajo,100%,L-V 08:00-17:00,"Modelado relacional ACID, RBAC, Super Admin/Auditoría, reversión/aprobación, QA regresión, despliegue LAN",152,Bs.
+R2,Responsable B,Cruz Colque Florencio,Trabajo,100%,L-V 08:00-17:00,"EDT/riesgos, contratos API/UI, inventario FEFO/recetas/alertas, pruebas RBAC/alertas, capacitación y cierre",136,Bs.
