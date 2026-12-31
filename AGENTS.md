@@ -18,7 +18,7 @@ Usa rutas absolutas en todas las operaciones con el servidor MCP de ProjectLibre
 
 No inventes resultados, métricas EVM, salidas MCP ni capturas de pantalla. Distingue explícitamente supuestos o datos simulados de observaciones reales.
 
-En conciliaciones financieras, reporta la suma literal de fases del plan (Bs. 9.550,00), la reserva declarada (Bs. 950,00) y el desfase real frente al presupuesto objetivo (Bs. 9.500,00) sin ocultar diferencias.
+En conciliaciones financieras, reporta la suma literal de fases del plan (Bs. 9.550,00), la reserva de contingencia declarada (Bs. 950,00) y el presupuesto total consolidado (Bs. 10.500,00) de forma transparente y consistente.
 
 Usa MCP para las operaciones compatibles; si una función no está soportada (por ejemplo, lectura directa de .pod), documenta el procedimiento manual en ProjectLibre Desktop.
 
