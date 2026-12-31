@@ -9,11 +9,11 @@ Repositorio de planificación, gobernanza, auditoría documental y línea base d
 - **Responsable B:** Cruz Colque Florencio
 
 ## Resumen ejecutivo del proyecto
-- **Dominio:** Farmacia de local único (sin sucursales), control de acceso RBAC de 6 roles, inventario bajo criterio FEFO, alertas de vencimiento y stock mínimo, ventas con validación de recetas médicas, flujo de reversión `PENDIENTE_APROBACION`, cajas/arqueos independientes y bitácora inmutable.
-- **Horizonte de planificación:** 6 semanas (30 días hábiles macro); ruta crítica de **27 días hábiles** del **4 de enero al 9 de febrero de 2027**, con colchón hasta el **12 de febrero de 2027** (calendario lunes a viernes, 08:00–17:00).
-- **Esfuerzo reconciliado:** 136 horas por recurso (`R1` y `R2`), contrastadas en ProjectLibre Desktop.
-- **Marco presupuestario:** Cierre proyectado de **Bs. 9.500,00** (Bs. 8.550,00 directos + Bs. 950,00 de contingencia), con observación de conciliación documentada frente a la suma literal EDT/CSV (**Bs. 9.550,00**).
-- **Evolución prospectiva (Fase 2.0):** Propuestas conceptuales de Modelo Entidad-Relación (MER, exportado desde `dbdiagram.io`) y contratos OpenAPI resumidos en los anexos.
+- Dominio: Farmacia de local único (sin sucursales), control de acceso RBAC de 6 roles, inventario bajo criterio FEFO, alertas de vencimiento y stock mínimo, ventas con validación de recetas médicas, flujo de reversión PENDIENTE_APROBACION, cajas/arqueos independientes y bitácora inmutable.
+- Horizonte de planificación: 6 semanas (30 días hábiles macro); ruta crítica de 27 días hábiles del 4 de enero al 9 de febrero de 2027, con colchón hasta el 12 de febrero de 2027 (calendario lunes a viernes, 08:00–17:00).
+- Esfuerzo reconciliado: 136 horas por recurso (R1 y R2), contrastadas en ProjectLibre Desktop.
+- Marco presupuestario: Presupuesto total consolidado de Bs. 10.500,00 (Bs. 9.550,00 de costos directos EDT/CSV + Bs. 950,00 de reserva de contingencia).
+- Evolución prospectiva (Fase 2.0): Propuestas conceptuales de Modelo Entidad-Relación (MER, exportado desde dbdiagram.io) y contratos OpenAPI resumidos en los anexos.
 
 ## Estructura del repositorio
 
